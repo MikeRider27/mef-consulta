@@ -1,0 +1,23 @@
+@import url('https://fonts.bunny.net/css?family=Nunito');
+
+// Import Bootstrap completo
+@import 'bootstrap/scss/bootstrap';
+
+// Personalización modo oscuro
+body {
+    background-color: #121212;
+    color: #ffffff;
+}
+
+.navbar,
+.card,
+.form-control,
+.btn {
+    background-color: #1e1e1e;
+    color: #ffffff;
+    border-color: #333;
+}
+
+a {
+    color: #0d6efd;
+}
