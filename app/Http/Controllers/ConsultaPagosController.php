@@ -12,7 +12,7 @@ use Symfony\Component\Process\Exception\ProcessFailedException;
 class ConsultaPagosController extends Controller
 {
     /**
-     * 🔹 Obtener captcha desde el MEF y procesar OCR
+     * 🔹 Obtener captcha desde el MEF
      */
     public function obtenerCaptcha()
     {
@@ -27,32 +27,8 @@ class ConsultaPagosController extends Controller
             $base64 = $data['ic'];
             $id = $data['id'];
 
-            // Guardar imagen temporalmente
-            $imagen = base64_decode($base64);
-            $inputPath = storage_path("app/captcha_$id.png");
-            file_put_contents($inputPath, $imagen);
-
-            // Procesar OCR con Tesseract
-            $outputPath = storage_path("app/output_$id");
-            $process = new Process([
-                'tesseract',
-                $inputPath,
-                $outputPath,
-                '--psm', '8',
-                '-c', 'tessedit_char_whitelist=ABCDEFGHIJKLMNOPQRSTUVWXYZabcdefghijklmnopqrstuvwxyz0123456789'
-            ]);
-            $process->run();
-
-            if (!$process->isSuccessful()) {
-                Log::error('OCR falló: ' . $process->getErrorOutput());
-                throw new ProcessFailedException($process);
-            }
-
-            $texto = trim(file_get_contents($outputPath . '.txt'));
-
             return response()->json([
                 'captcha_id' => $id,
-                'captcha_codigo' => $texto,
                 'captcha_base64' => $base64
             ]);
 

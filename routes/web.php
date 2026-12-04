@@ -4,8 +4,8 @@ use Illuminate\Support\Facades\Route;
 use App\Http\Controllers\ConsultaPagosController;
 
 Route::get('/', function () {
-    return view('welcome');
-});
+    return auth()->check() ? redirect()->route('home') : view('auth.login');
+})->name('inicio');
 
 Auth::routes();
 
