@@ -1,21 +1,52 @@
 services:
-    laravel.test:
+    app:
         build:
-            context: './vendor/laravel/sail/runtimes/8.4'
-            dockerfile: Dockerfile
+            context: .
+            dockerfile: docker/app/Dockerfile
             args:
-                WWWGROUP: '${WWWGROUP}'
-        image: 'sail-8.4/app'
+                WWWUSER: '${WWWUSER:-1000}'
+                WWWGROUP: '${WWWGROUP:-1000}'
+        image: mef-consulta/app
         ports:
-            - '8089:80'
+            - '${FORWARD_APP_PORT:-8089}:8000'
         environment:
-            WWWUSER: '${WWWUSER}'
-            LARAVEL_SAIL: 1
+            DB_CONNECTION: pgsql
+            DB_HOST: pgsql
+            DB_PORT: 5432
+            DB_DATABASE: '${DB_DATABASE:-mef_consulta}'
+            DB_USERNAME: '${DB_USERNAME:-postgres}'
+            DB_PASSWORD: '${DB_PASSWORD:-secret}'
+            FORWARD_APP_PORT: '${FORWARD_APP_PORT:-8089}'
         volumes:
             - '.:/var/www/html'
         networks:
-            - sail
+            - mef
+        depends_on:
+            pgsql:
+                condition: service_healthy
+
+    pgsql:
+        image: 'postgres:15'
+        ports:
+            - '${FORWARD_DB_PORT:-5437}:5432'
+        environment:
+            POSTGRES_DB: '${DB_DATABASE:-mef_consulta}'
+            POSTGRES_USER: '${DB_USERNAME:-postgres}'
+            POSTGRES_PASSWORD: '${DB_PASSWORD:-secret}'
+        volumes:
+            - 'mef-pgsql:/var/lib/postgresql/data'
+        networks:
+            - mef
+        healthcheck:
+            test: ['CMD-SHELL', 'pg_isready -q -d $${POSTGRES_DB} -U $${POSTGRES_USER}']
+            interval: 5s
+            retries: 10
+            timeout: 5s
 
 networks:
-    sail:
+    mef:
         driver: bridge
+
+volumes:
+    mef-pgsql:
+        driver: local

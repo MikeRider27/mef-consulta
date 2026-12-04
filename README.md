@@ -1,61 +1,56 @@
-<p align="center"><a href="https://laravel.com" target="_blank"><img src="https://raw.githubusercontent.com/laravel/art/master/logo-lockup/5%20SVG/2%20CMYK/1%20Full%20Color/laravel-logolockup-cmyk-red.svg" width="400" alt="Laravel Logo"></a></p>
+# MEF Payments Lookup
 
-<p align="center">
-<a href="https://github.com/laravel/framework/actions"><img src="https://github.com/laravel/framework/workflows/tests/badge.svg" alt="Build Status"></a>
-<a href="https://packagist.org/packages/laravel/framework"><img src="https://img.shields.io/packagist/dt/laravel/framework" alt="Total Downloads"></a>
-<a href="https://packagist.org/packages/laravel/framework"><img src="https://img.shields.io/packagist/v/laravel/framework" alt="Latest Stable Version"></a>
-<a href="https://packagist.org/packages/laravel/framework"><img src="https://img.shields.io/packagist/l/laravel/framework" alt="License"></a>
-</p>
+🇪🇸 [Leer en español](README.es.md)
 
-## About Laravel
+Laravel app to look up your payments from Paraguay's Ministry of Economy and Finance (MEF) using your CI (ID number) and IC code.
 
-Laravel is a web application framework with expressive, elegant syntax. We believe development must be an enjoyable and creative experience to be truly fulfilling. Laravel takes the pain out of development by easing common tasks used in many web projects, such as:
+## Getting started
 
-- [Simple, fast routing engine](https://laravel.com/docs/routing).
-- [Powerful dependency injection container](https://laravel.com/docs/container).
-- Multiple back-ends for [session](https://laravel.com/docs/session) and [cache](https://laravel.com/docs/cache) storage.
-- Expressive, intuitive [database ORM](https://laravel.com/docs/eloquent).
-- Database agnostic [schema migrations](https://laravel.com/docs/migrations).
-- [Robust background job processing](https://laravel.com/docs/queues).
-- [Real-time event broadcasting](https://laravel.com/docs/broadcasting).
+All you need is Docker with Compose:
 
-Laravel is accessible, powerful, and provides tools required for large, robust applications.
+```bash
+git clone <repo-url>
+cd mef-consulta
+docker compose up -d
+```
 
-## Learning Laravel
+The first run takes a few minutes: it builds the image, installs dependencies, generates the `APP_KEY`, creates the database and runs the migrations. Follow progress with `docker compose logs -f app`.
 
-Laravel has the most extensive and thorough [documentation](https://laravel.com/docs) and video tutorial library of all modern web application frameworks, making it a breeze to get started with the framework.
+When the log shows `Server running`, open http://localhost:8089 and create an account with **Crear cuenta** (Create account).
 
-You may also try the [Laravel Bootcamp](https://bootcamp.laravel.com), where you will be guided through building a modern Laravel application from scratch.
+| Service | Description | Host port |
+|---------|-------------|-----------|
+| `app`   | Laravel (PHP 8.4, `artisan serve`) | 8089 |
+| `pgsql` | PostgreSQL 15 with a persistent volume | 5437 |
 
-If you don't feel like reading, [Laracasts](https://laracasts.com) can help. Laracasts contains thousands of video tutorials on a range of topics including Laravel, modern PHP, unit testing, and JavaScript. Boost your skills by digging into our comprehensive video library.
+### Optional configuration
 
-## Laravel Sponsors
+Everything works out of the box. To change something, copy `.env.example` to `.env` before the first start:
 
-We would like to extend our thanks to the following sponsors for funding Laravel development. If you are interested in becoming a sponsor, please visit the [Laravel Partners program](https://partners.laravel.com).
+- `FORWARD_APP_PORT` / `FORWARD_DB_PORT`: published ports, in case 8089 or 5437 are taken.
+- `DB_PASSWORD`: database password (defaults to `secret`, development only).
+- `WWWUSER` / `WWWGROUP`: set these if your Linux user is not UID/GID 1000 (`id -u && id -g`).
 
-### Premium Partners
+### Useful commands
 
-- **[Vehikl](https://vehikl.com/)**
-- **[Tighten Co.](https://tighten.co)**
-- **[Kirschbaum Development Group](https://kirschbaumdevelopment.com)**
-- **[64 Robots](https://64robots.com)**
-- **[Curotec](https://www.curotec.com/services/technologies/laravel/)**
-- **[DevSquad](https://devsquad.com/hire-laravel-developers)**
-- **[Redberry](https://redberry.international/laravel-development/)**
-- **[Active Logic](https://activelogic.com)**
+```bash
+docker compose exec app php artisan migrate   # run migrations
+docker compose exec app php artisan tinker    # console
+docker compose logs -f app                    # logs
+docker compose down                           # stop (keeps data)
+docker compose down -v                        # stop and delete the database
+```
 
-## Contributing
+## How it works
 
-Thank you for considering contributing to the Laravel framework! The contribution guide can be found in the [Laravel documentation](https://laravel.com/docs/contributions).
+1. Sign in, then choose a year and month.
+2. Type the code shown in the MEF captcha image (always entered manually).
+3. The app queries the MEF with your CI and IC code and shows the results with a total.
 
-## Code of Conduct
+## Author
 
-In order to ensure that the Laravel community is welcoming to all, please review and abide by the [Code of Conduct](https://laravel.com/docs/contributions#code-of-conduct).
-
-## Security Vulnerabilities
-
-If you discover a security vulnerability within Laravel, please send an e-mail to Taylor Otwell via [taylor@laravel.com](mailto:taylor@laravel.com). All security vulnerabilities will be promptly addressed.
+Miguel Villalba — [mike.mavc27@gmail.com](mailto:mike.mavc27@gmail.com)
 
 ## License
 
-The Laravel framework is open-sourced software licensed under the [MIT license](https://opensource.org/licenses/MIT).
+Built on [Laravel](https://laravel.com), which is open-sourced software licensed under the [MIT license](https://opensource.org/licenses/MIT).
